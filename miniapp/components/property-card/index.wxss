@@ -1,0 +1,164 @@
+.property-card {
+  display: flex;
+  background: white;
+  border-radius: 16rpx;
+  overflow: hidden;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  padding: 24rpx;
+  gap: 24rpx;
+}
+
+.card-left {
+  position: relative;
+  width: 240rpx;
+  height: 180rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.property-img {
+  width: 100%;
+  height: 100%;
+  background-color: #f5f5f5;
+}
+
+.img-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  padding: 20rpx 8rpx 8rpx;
+}
+
+.overlay-text {
+  color: white;
+  font-size: 22rpx;
+  font-weight: 500;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phase-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #E64340;
+  color: white;
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-bottom-right-radius: 12rpx;
+}
+
+.card-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.card-title-row {
+  margin-bottom: 8rpx;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.4;
+}
+
+.card-area-row {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+
+.card-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+  margin-bottom: 4rpx;
+}
+
+.card-profit-row {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 8rpx;
+}
+
+.price-item {
+  display: flex;
+  align-items: baseline;
+}
+
+.price-item.highlight {
+  color: #E64340;
+}
+
+.price-item.secondary {
+  color: #999;
+}
+
+.price-item.profit-space {
+  color: #52c41a;
+}
+
+.price-item.profit-space .price-val {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.price-item .price-label {
+  font-size: 22rpx;
+  margin-right: 4rpx;
+}
+
+.price-item.highlight .price-val {
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.price-item.secondary .price-val {
+  font-size: 24rpx;
+  text-decoration: line-through;
+}
+
+.price-item .unit {
+  font-size: 22rpx;
+}
+
+.card-status-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.status-tag {
+  font-size: 20rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 4rpx;
+  background: #E6F7FF;
+  color: #1890FF;
+  border: 1rpx solid #91D5FF;
+}
+
+.status-tag.ongoing {
+  background: #FFF1F0;
+  color: #F5222D;
+  border-color: #FFA39E;
+}
+
+.time-text {
+  font-size: 22rpx;
+  color: #999;
+}

@@ -1,0 +1,332 @@
+<view class="detail-page">
+  <!-- 自定义导航栏 -->
+  <view class="custom-navbar" style="padding-top: {{statusBarHeight}}px">
+    <view class="navbar-inner">
+      <view class="nav-back-btn" bindtap="onBack">
+        <text class="back-arrow">←</text>
+      </view>
+      <text class="nav-title">房源详情</text>
+      <view class="nav-right-btns" bindtap="onShare">
+        <text>⋯</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-container">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:elif="{{property}}" class="detail-content">
+    <!-- 轮播图 -->
+    <view class="hero-section">
+      <swiper 
+        wx:if="{{carouselImages.length > 0}}"
+        class="hero-swiper" 
+        autoplay
+        interval="3000"
+        bindchange="onSwipeChange"
+        indicator-dots="{{false}}"
+      >
+        <swiper-item wx:for="{{carouselImages}}" wx:key="index">
+          <image 
+            src="{{item}}" 
+            class="hero-image" 
+            mode="aspectFill"
+            bindtap="onPreviewImage"
+            data-index="{{index}}"
+          />
+        </swiper-item>
+      </swiper>
+      
+      <view wx:else class="hero-placeholder">
+        <image src="{{fallbackImg}}" mode="aspectFill" />
+      </view>
+      
+      <!-- 图片指示器 -->
+      <view wx:if="{{carouselImages.length > 1}}" class="custom-indicator">
+        <text>{{currentSwipe + 1}}/{{carouselImages.length}}</text>
+      </view>
+      
+      <!-- 即将开始标签 (浮在图上) -->
+      <view class="hero-status-tag">
+        <text>{{property.auction_time ? '即将开始' : '进行中'}}</text>
+      </view>
+    </view>
+
+    <!-- 状态条 -->
+    <view class="status-bar">
+      <view class="status-left">
+        <text class="status-badge">{{property.status_text || '未起拍'}}</text>
+      </view>
+      <view class="status-right">
+        <text>起拍时间：{{property.auction_time}}</text>
+      </view>
+    </view>
+
+    <!-- 核心信息区域 -->
+    <view class="main-info-section">
+      <!-- 标题 -->
+      <view class="property-title">{{property.community_name}} {{property.title}}</view>
+
+      <!-- 价格/面积网格 -->
+      <view class="info-grid-container">
+        <!-- 第一行: 起拍价 | 户型 | 面积 -->
+        <view class="grid-row row-primary">
+          <view class="grid-col col-price">
+            <view class="price-val red-text">
+              <text class="num">{{property.starting_price}}</text>
+              <text class="unit">万</text>
+            </view>
+            <text class="label">起拍价</text>
+          </view>
+          <view class="grid-col col-center">
+            <text class="val-text">{{property.house_type || '-'}}</text>
+            <text class="label">户型</text>
+          </view>
+          <view class="grid-col col-right">
+            <view class="val-text red-text">
+              <text class="num">{{property.building_area}}</text>
+              <text class="unit">m²</text>
+            </view>
+            <text class="label">建筑面积</text>
+          </view>
+        </view>
+
+        <!-- 第二行: 市场价 | 捡漏空间 -->
+        <view class="grid-row row-secondary">
+          <view class="grid-col">
+            <text class="label">市场价</text>
+            <text class="val-text">{{property.market_price_display}}万</text>
+          </view>
+          <view class="grid-col col-right">
+            <text class="label">捡漏空间</text>
+            <text class="val-text">{{property.profit_space}}万</text>
+          </view>
+        </view>
+
+        <!-- 第三行: 市场单价 | 起拍单价 -->
+        <view class="grid-row row-tertiary">
+          <view class="grid-col">
+            <text class="label">市场单价</text>
+            <text class="val-text">{{property.market_unit_price}}万/m²</text>
+          </view>
+          <view class="grid-col col-right">
+            <text class="label">起拍单价</text>
+            <text class="val-text">{{property.starting_unit_price}}万/m²</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="divider-thick"></view>
+
+    <!-- Tab导航 -->
+    <view class="tabs-wrapper">
+      <scroll-view scroll-x class="tabs-scroll" scroll-into-view="tab-{{activeTab}}" scroll-with-animation>
+        <view class="tabs-container">
+          <view 
+            wx:for="{{visibleTabs}}" 
+            wx:key="key"
+            id="tab-{{item.key}}"
+            class="tab-item {{activeTab === item.key ? 'active' : ''}}"
+            data-name="{{item.key}}"
+            data-index="{{index}}"
+            bindtap="onTabChange"
+          >
+            <text>{{item.name}}</text>
+            <view class="tab-indicator" wx:if="{{activeTab === item.key}}"></view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 模块内容 Swiper -->
+    <swiper 
+      class="module-swiper"
+      current="{{currentTabIndex}}"
+      bindchange="onModuleSwipeChange"
+      duration="{{300}}"
+      easing-function="easeOutCubic"
+    >
+      <!-- 房源信息模块 -->
+      <swiper-item wx:for="{{visibleTabs}}" wx:key="key">
+        <scroll-view scroll-y class="module-scroll">
+          <!-- 房源信息 -->
+          <view wx:if="{{item.key === 'property'}}" class="module-section">
+            <view class="info-list">
+              <view class="info-item">
+                <text class="label">楼层</text>
+                <text class="value">{{property.floor_info || '-'}}</text>
+              </view>
+              <view class="info-item">
+                <text class="label">朝向</text>
+                <text class="value">{{property.orientation || '南北'}}</text>
+              </view>
+              <view class="info-item">
+                <text class="label">建筑年份</text>
+                <text class="value">{{property.building_year || '-'}}</text>
+              </view>
+              <view class="info-item">
+                <text class="label">物业类型</text>
+                <text class="value">{{property.property_type || '-'}}</text>
+              </view>
+              <view class="info-item">
+                <text class="label">物业现状</text>
+                <text class="value">{{property.property_status || '-'}}</text>
+              </view>
+              <view class="info-item">
+                <text class="label">学区</text>
+                <text class="value">{{property.school_district || '-'}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 拍卖信息模块 -->
+          <view wx:if="{{item.key === 'auction'}}" class="module-section">
+            <view class="info-list">
+              <view class="info-item">
+                <text class="label">开拍时间</text>
+                <text class="value">{{property.auction_time || '-'}}</text>
+              </view>
+              <view class="info-item">
+                <text class="label">竞价阶段</text>
+                <text class="value highlight">{{property.bidding_phase || '-'}}</text>
+              </view>
+              <view class="info-item">
+                <text class="label">竞拍平台</text>
+                <text class="value">{{property.auction_platform || '-'}}</text>
+              </view>
+              <view class="info-item">
+                <text class="label">保证金</text>
+                <text class="value">¥{{property.auction_deposit || '-'}}万</text>
+              </view>
+              <view class="info-item">
+                <text class="label">加价幅度</text>
+                <text class="value">¥{{property.price_increment || '-'}}万</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 金融模块 -->
+          <view wx:if="{{item.key === 'loan'}}" class="module-section">
+            <view class="info-list">
+              <view class="info-item" wx:if="{{property.evaluation_total_price}}">
+                <text class="label">评估总价</text>
+                <text class="value highlight">¥{{property.evaluation_total_price}}万</text>
+              </view>
+              <view class="info-item" wx:if="{{property.evaluation_unit_price}}">
+                <text class="label">评估单价</text>
+                <text class="value">¥{{property.evaluation_unit_price}}万/m²</text>
+              </view>
+              <view class="info-item" wx:if="{{property.loan_70_percent}}">
+                <text class="label">70%贷款额</text>
+                <text class="value">¥{{property.loan_70_percent}}万</text>
+              </view>
+              <view class="info-item" wx:if="{{property.loan_80_percent}}">
+                <text class="label">80%贷款额</text>
+                <text class="value">¥{{property.loan_80_percent}}万</text>
+              </view>
+              <view class="info-item" wx:if="{{property.loan_85_percent}}">
+                <text class="label">85%贷款额</text>
+                <text class="value">¥{{property.loan_85_percent}}万</text>
+              </view>
+              <view wx:if="{{!property.evaluation_total_price && !property.loan_70_percent && !property.loan_80_percent && !property.loan_85_percent}}" class="empty-module">
+                <text>暂无金融信息</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 税费模块 -->
+          <view wx:if="{{item.key === 'tax'}}" class="module-section">
+            <view class="info-list">
+              <view class="info-item">
+                <text class="label">预估总税费</text>
+                <text class="value red-text">¥{{totalTax}}万</text>
+              </view>
+              <view class="info-item" wx:if="{{property.deed_tax_amount}}">
+                <text class="label">契税</text>
+                <text class="value">¥{{property.deed_tax_amount}}万</text>
+              </view>
+              <view class="info-item" wx:if="{{property.vat_amount}}">
+                <text class="label">增值税</text>
+                <text class="value">¥{{property.vat_amount}}万</text>
+              </view>
+              <view class="info-item" wx:if="{{property.income_tax_amount}}">
+                <text class="label">个税</text>
+                <text class="value">¥{{property.income_tax_amount}}万</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 区域信息模块 -->
+          <view wx:if="{{item.key === 'location'}}" class="module-section">
+            <view class="info-list">
+              <view class="info-item" wx:if="{{property.detail_address}}">
+                <text class="label">详细地址</text>
+                <text class="value">{{property.detail_address}}</text>
+              </view>
+              <view class="info-item" wx:if="{{property.school_district}}">
+                <text class="label">学区</text>
+                <text class="value">{{property.school_district}}</text>
+              </view>
+              <view class="info-item" wx:if="{{property.business_circle}}">
+                <text class="label">商圈</text>
+                <text class="value">{{property.business_circle}}</text>
+              </view>
+              <view wx:if="{{!property.detail_address && !property.school_district && !property.business_circle}}" class="empty-module">
+                <text>暂无区域信息</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 客户信息模块 -->
+          <view wx:if="{{item.key === 'customer'}}" class="module-section">
+            <view class="info-list">
+              <view class="info-item" wx:if="{{property.customer_name}}">
+                <text class="label">客户姓名</text>
+                <text class="value">{{property.customer_name}}</text>
+              </view>
+              <view class="info-item" wx:if="{{property.customer_phone}}">
+                <text class="label">联系电话</text>
+                <text class="value">{{property.customer_phone}}</text>
+              </view>
+              <view class="info-item" wx:if="{{property.assigned_salesman}}">
+                <text class="label">对接销售</text>
+                <text class="value">{{property.assigned_salesman}}</text>
+              </view>
+              <view class="info-item full-width" wx:if="{{property.customer_survey_brief}}">
+                <text class="label">客户简述</text>
+                <text class="value">{{property.customer_survey_brief}}</text>
+              </view>
+              <view wx:if="{{!property.customer_name && !property.customer_phone && !property.assigned_salesman}}" class="empty-module">
+                <text>暂无客户信息</text>
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </swiper-item>
+    </swiper>
+
+    <!-- 底部占位 -->
+    <view class="footer-placeholder"></view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view wx:if="{{property}}" class="bottom-action-bar">
+    <view class="action-left">
+      <view class="icon-btn" bindtap="onToggleFavorite">
+        <text class="icon">{{isFavorite ? '★' : '☆'}}</text>
+        <text>收藏</text>
+      </view>
+      <view class="icon-btn" bindtap="onShare">
+        <text class="icon">⋯</text>
+        <text>分享</text>
+      </view>
+    </view>
+    <view class="action-right">
+      <view class="contact-btn" bindtap="onContact">
+        <text>立即咨询</text>
+      </view>
+    </view>
+  </view>
+</view>

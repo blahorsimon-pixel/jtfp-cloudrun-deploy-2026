@@ -27,7 +27,7 @@ router.get('/', async (req, res, next) => {
     const keyword = String((req.query.keyword as string) || '').trim();
     const categoryId = toInt(req.query.categoryId, 0);
 
-    const result = storage.properties.listMall({
+    const result = await storage.properties.listMall({
       page,
       pageSize,
       keyword: keyword || undefined,
@@ -52,7 +52,7 @@ router.get('/', async (req, res, next) => {
  */
 router.get('/categories', async (req, res, next) => {
   try {
-    const categories = storage.categories.listEnabled();
+    const categories = await storage.categories.listEnabled();
     res.json({ categories });
   } catch (e) {
     next(e);
@@ -65,7 +65,7 @@ router.get('/categories', async (req, res, next) => {
 router.get('/:id', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const property = storage.properties.findMallById(id);
+    const property = await storage.properties.findMallById(id);
 
     if (!property) {
       return res.status(404).json({ code: 'NOT_FOUND', message: '房源不存在或已下架' });

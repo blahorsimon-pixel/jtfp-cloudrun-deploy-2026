@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "gold-bar": "/components/gold-bar/index"
+  }
+}

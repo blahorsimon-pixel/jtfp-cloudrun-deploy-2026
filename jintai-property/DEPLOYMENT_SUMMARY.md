@@ -135,7 +135,7 @@
 | 19 | 评估单价 | evaluation_unit_price | VARCHAR(50) |
 | 20 | 7成可贷金额 | loan_70_percent | VARCHAR(50) |
 | 21 | 8成可贷金额 | loan_80_percent | VARCHAR(50) |
-| 22 | 9成可贷金额 | loan_90_percent | VARCHAR(50) |
+| 22 | 8.5成可贷金额 | loan_85_percent | VARCHAR(50) |
 | 23 | 市场参考总价 | market_total_price | VARCHAR(50) |
 | 24 | 市场参考单价 | market_unit_price | VARCHAR(50) |
 | 25 | 学区 | school_district | VARCHAR(200) |

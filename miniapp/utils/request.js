@@ -2,8 +2,8 @@
  * 封装 wx.request，统一处理鉴权、错误
  */
 
-// TODO: 发布前改为正式域名
-const BASE_URL = 'https://www.jintai.cloud/h5/api/api/v1';
+// 使用 /api/v1 路径（NGINX 已配置代理）
+const BASE_URL = 'https://www.jintai.cloud/api/v1';
 
 /**
  * 发起请求

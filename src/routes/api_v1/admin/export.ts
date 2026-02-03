@@ -56,7 +56,7 @@ router.post('/orders', async (req, res) => {
 // 导出房源
 router.post('/properties', async (req, res) => {
   try {
-    const result = storage.properties.list({ pageSize: 10000 });
+    const result = await storage.properties.list({ pageSize: 10000 });
 
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('房源列表');

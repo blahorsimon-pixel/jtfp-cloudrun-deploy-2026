@@ -24,10 +24,10 @@ function getDateVersion(buildNo) {
 }
 
 async function main() {
-  const projectPath = process.env.MINI_PROJECT_PATH || '/www/wwwroot/H5/miniapp';
+  const projectPath = process.env.MINI_PROJECT_PATH || '/www/wwwroot/jtfp/miniapp';
   const privateKeyPath =
     process.env.MINI_PRIVATE_KEY_PATH ||
-    '/www/wwwroot/H5/secrets/wechat/mini/private.wxb4bf281976e4b9c1.key';
+    '/www/wwwroot/jtfp/secrets/private.wx2e23bb02a141bd4c.key';
 
   const buildNoRaw = process.env.MINI_BUILD || '1';
   const buildNo = Number(buildNoRaw);
@@ -38,13 +38,13 @@ async function main() {
   const version = process.env.MINI_VERSION || getDateVersion(buildNo);
   const desc =
     process.env.MINI_DESC ||
-    `server upload ${new Date().toISOString().slice(0, 19).replace('T', ' ')}`;
+    `小傅甄选房源小程序 ${new Date().toISOString().slice(0, 19).replace('T', ' ')}`;
 
   const project = new ci.Project({
     type: 'miniProgram',
     projectPath,
     privateKeyPath,
-    appid: 'wxb4bf281976e4b9c1',
+    appid: 'wx2e23bb02a141bd4c',
   });
 
   const res = await ci.upload({

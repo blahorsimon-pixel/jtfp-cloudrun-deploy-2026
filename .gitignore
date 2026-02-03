@@ -23,6 +23,9 @@ secrets/
 # PM2 配置（包含敏感信息）
 ecosystem.config.js
 
+# 云托管配置（包含敏感信息）
+container.config.json
+
 # WeChat Mini Program CI private keys (DO NOT COMMIT)
 secrets/wechat/mini/*.key
 

@@ -207,9 +207,23 @@
       <!-- 金融贷款模块 -->
       <div v-if="isModuleVisible('loan')" id="loan-info" class="module-section">
         <div class="section-header">
-          <h2 class="luxury-title">贷款参考</h2>
+          <h2 class="luxury-title">金融参考</h2>
           <van-icon name="info-o" @click="showLoanInfo" />
         </div>
+        <!-- 评估价信息 -->
+        <div v-if="property.evaluation_total_price || property.evaluation_unit_price" class="luxury-card evaluation-card">
+          <div class="evaluation-info">
+            <div v-if="property.evaluation_total_price" class="evaluation-item">
+              <span class="label">评估总价</span>
+              <span class="value highlight">¥{{ property.evaluation_total_price }}万</span>
+            </div>
+            <div v-if="property.evaluation_unit_price" class="evaluation-item">
+              <span class="label">评估单价</span>
+              <span class="value">¥{{ property.evaluation_unit_price }}万/m²</span>
+            </div>
+          </div>
+        </div>
+        <!-- 贷款选项 -->
         <div class="luxury-card loan-card">
           <div class="loan-options">
             <div class="loan-opt">
@@ -223,8 +237,8 @@
               <span class="label">热门选择</span>
             </div>
             <div class="loan-opt">
-              <span class="percent">90%</span>
-              <span class="amount">¥{{ property.loan_90_percent || '-' }}万</span>
+              <span class="percent">85%</span>
+              <span class="amount">¥{{ property.loan_85_percent || '-' }}万</span>
               <span class="label">最高可贷</span>
             </div>
           </div>
@@ -279,18 +293,19 @@
             class="gallery-item-luxury"
             @click="previewImage(index)"
           >
-            <van-image
-              :src="img"
-              fit="cover"
-              class="gallery-img"
-            >
-              <template #loading>
+            <div class="gallery-img-wrapper">
+              <img
+                :src="img"
+                :data-index="index"
+                class="gallery-img"
+                loading="lazy"
+                @error="onGalleryImgError"
+                @load="onGalleryImgLoad"
+              />
+              <div v-if="galleryImageLoading[index]" class="gallery-loading">
                 <van-loading type="spinner" size="20" />
-              </template>
-              <template #error>
-                <img :src="FALLBACK_IMG" class="gallery-fallback" />
-              </template>
-            </van-image>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -345,6 +360,8 @@ const isScrolled = ref(false)
 const activeTab = ref('property-info')
 const currentSwipe = ref(0)
 const isFavorite = ref(false)
+// 相册图片加载状态管理
+const galleryImageLoading = ref<Record<number, boolean>>({})
 
 // 默认模块配置
 const defaultModuleConfig = {
@@ -435,6 +452,29 @@ const onImgError = (e: Event) => {
   if (!img) return
   if (img.src === FALLBACK_IMG) return
   img.src = FALLBACK_IMG
+}
+
+// 相册图片加载错误处理
+const onGalleryImgError = (e: Event) => {
+  const img = e.target as HTMLImageElement | null
+  if (!img) return
+  // 停止loading状态
+  const index = parseInt(img.getAttribute('data-index') || '0')
+  galleryImageLoading.value[index] = false
+  // 替换为占位图
+  if (img.src !== FALLBACK_IMG) {
+    img.src = FALLBACK_IMG
+    img.onerror = null // 防止无限循环
+  }
+}
+
+// 相册图片加载成功处理
+const onGalleryImgLoad = (e: Event) => {
+  const img = e.target as HTMLImageElement | null
+  if (!img) return
+  // 停止loading状态
+  const index = parseInt(img.getAttribute('data-index') || '0')
+  galleryImageLoading.value[index] = false
 }
 
 const previewImage = (startIndex: number) => {
@@ -953,6 +993,39 @@ onUnmounted(() => {
   font-weight: 700;
 }
 
+/* 评估价卡片 */
+.evaluation-card {
+  margin-bottom: 12px;
+}
+
+.evaluation-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.evaluation-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.evaluation-item .label {
+  font-size: 12px;
+  color: var(--jintai-text-light);
+}
+
+.evaluation-item .value {
+  font-size: clamp(16px, 4vw, 18px);
+  font-weight: 700;
+  color: var(--jintai-text);
+}
+
+.evaluation-item .value.highlight {
+  color: var(--jintai-red-primary);
+}
+
 /* 贷款卡片 */
 .loan-options {
   display: flex;
@@ -1049,9 +1122,29 @@ onUnmounted(() => {
   cursor: pointer;
 }
 
+.gallery-img-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
 .gallery-img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--jintai-bg-secondary);
 }
 
 .gallery-fallback {

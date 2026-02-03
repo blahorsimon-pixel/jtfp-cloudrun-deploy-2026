@@ -1,10 +1,9 @@
 /**
- * Properties Repository - 房源仓储
- * 
- * 提供房源数据的 CRUD 操作，API 返回结构与原 MySQL 版本保持一致
+ * Properties Repository - 房源仓储 (MySQL)
  */
 
-import * as store from '../file_store';
+import { pool } from '../../db/mysql';
+import { RowDataPacket, ResultSetHeader } from 'mysql2';
 
 export interface Property {
   id: number;
@@ -21,6 +20,7 @@ export interface Property {
   property_status?: string;
   holding_years?: string;
   property_type?: string;
+  orientation?: string;
   // 价格信息
   starting_price?: string;
   starting_unit_price?: string;
@@ -32,7 +32,7 @@ export interface Property {
   // 贷款信息
   loan_70_percent?: string;
   loan_80_percent?: string;
-  loan_90_percent?: string;
+  loan_85_percent?: string;
   // 市场信息
   market_total_price?: string;
   market_unit_price?: string;
@@ -55,6 +55,7 @@ export interface Property {
   unionID?: string;
   openID?: string;
   // 商城字段
+  title?: string;
   price_cent?: number;
   cover_url?: string;
   images?: string;
@@ -86,74 +87,76 @@ export interface ListQuery {
 /**
  * 获取房源列表（分页）
  */
-export function list(query: ListQuery): { total: number; properties: Property[] } {
-  let rows = store.getTable<Property>('properties');
+export async function list(query: ListQuery): Promise<{ total: number; properties: Property[] }> {
+  const conditions: string[] = ['1=1'];
+  const params: any[] = [];
   
-  // 筛选条件
   if (query.communityName) {
-    const kw = query.communityName.toLowerCase();
-    rows = rows.filter(r => r.community_name?.toLowerCase().includes(kw));
+    conditions.push('community_name LIKE ?');
+    params.push(`%${query.communityName}%`);
   }
   if (query.customerPhone) {
-    const kw = query.customerPhone;
-    rows = rows.filter(r => r.customer_phone?.includes(kw));
+    conditions.push('customer_phone LIKE ?');
+    params.push(`%${query.customerPhone}%`);
   }
   if (query.authCode) {
-    const kw = query.authCode;
-    rows = rows.filter(r => r.auth_code?.includes(kw));
+    conditions.push('auth_code LIKE ?');
+    params.push(`%${query.authCode}%`);
   }
   if (query.startAt) {
-    rows = rows.filter(r => r.created_at && r.created_at >= query.startAt!);
+    conditions.push('created_at >= ?');
+    params.push(query.startAt);
   }
   if (query.endAt) {
-    rows = rows.filter(r => r.created_at && r.created_at <= query.endAt!);
+    conditions.push('created_at <= ?');
+    params.push(query.endAt);
   }
   if (query.keyword) {
-    const kw = query.keyword.toLowerCase();
-    rows = rows.filter(r => 
-      r.community_name?.toLowerCase().includes(kw) ||
-      r.detail_address?.toLowerCase().includes(kw)
-    );
+    conditions.push('(community_name LIKE ? OR detail_address LIKE ? OR customer_phone LIKE ?)');
+    params.push(`%${query.keyword}%`, `%${query.keyword}%`, `%${query.keyword}%`);
   }
   if (query.categoryId && query.categoryId > 0) {
-    rows = rows.filter(r => r.category_id === query.categoryId);
+    conditions.push('category_id = ?');
+    params.push(query.categoryId);
   }
   if (query.status !== undefined) {
-    rows = rows.filter(r => r.status === query.status);
+    conditions.push('status = ?');
+    params.push(query.status);
   }
   
-  const total = rows.length;
+  const whereClause = conditions.join(' AND ');
   
-  // 排序：is_featured DESC, sort_order DESC, created_at DESC
-  rows.sort((a, b) => {
-    if ((b.is_featured || 0) !== (a.is_featured || 0)) {
-      return (b.is_featured || 0) - (a.is_featured || 0);
-    }
-    if ((b.sort_order || 0) !== (a.sort_order || 0)) {
-      return (b.sort_order || 0) - (a.sort_order || 0);
-    }
-    return (b.created_at || '').localeCompare(a.created_at || '');
-  });
+  // 获取总数
+  const [countResult] = await pool.query<RowDataPacket[]>(
+    `SELECT COUNT(*) as total FROM properties WHERE ${whereClause}`,
+    params
+  );
+  const total = countResult[0].total;
   
-  // 分页
+  // 分页查询
   const page = query.page || 1;
   const pageSize = Math.min(query.pageSize || 20, 100);
   const offset = (page - 1) * pageSize;
-  const paginated = rows.slice(offset, offset + pageSize);
   
-  return { total, properties: paginated };
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT * FROM properties WHERE ${whereClause} 
+     ORDER BY is_featured DESC, sort_order DESC, created_at DESC 
+     LIMIT ? OFFSET ?`,
+    [...params, pageSize, offset]
+  );
+  
+  return { total, properties: rows as Property[] };
 }
 
 /**
  * 获取商城房源列表（只显示上架的）
  */
-export function listMall(query: ListQuery): { total: number; list: any[] } {
-  const result = list({ ...query, status: 1 });
+export async function listMall(query: ListQuery): Promise<{ total: number; list: any[] }> {
+  const result = await list({ ...query, status: 1 });
   
-  // 组装商品数据
   const listData = result.properties.map(row => ({
     id: row.id,
-    title: `${row.community_name || ''} ${row.house_type || ''}`.trim() || '房源',
+    title: row.title || `${row.community_name || ''} ${row.house_type || ''}`.trim() || '房源',
     community_name: row.community_name,
     subtitle: row.detail_address || '',
     price_cent: Number(row.price_cent || 0),
@@ -162,6 +165,7 @@ export function listMall(query: ListQuery): { total: number; list: any[] } {
     floor_info: row.floor_info,
     house_type: row.house_type,
     starting_price: row.starting_price,
+    market_total_price: row.market_total_price,
     evaluation_total_price: row.evaluation_total_price,
     school_district: row.school_district,
     business_circle: row.business_circle,
@@ -179,16 +183,25 @@ export function listMall(query: ListQuery): { total: number; list: any[] } {
 /**
  * 根据 ID 获取房源
  */
-export function findById(id: number): Property | null {
-  return store.findById<Property>('properties', id);
+export async function findById(id: number): Promise<Property | null> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    'SELECT * FROM properties WHERE id = ?',
+    [id]
+  );
+  return rows.length > 0 ? (rows[0] as Property) : null;
 }
 
 /**
  * 获取商城房源详情（只返回上架的）
  */
-export function findMallById(id: number): any | null {
-  const row = store.findOne<Property>('properties', r => r.id === id && r.status === 1);
-  if (!row) return null;
+export async function findMallById(id: number): Promise<any | null> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    'SELECT * FROM properties WHERE id = ? AND status = 1',
+    [id]
+  );
+  
+  if (rows.length === 0) return null;
+  const row = rows[0] as Property;
   
   // 处理 images 字段
   let images: string[] = [];
@@ -202,26 +215,35 @@ export function findMallById(id: number): any | null {
     }
   }
   
-  // 处理 module_config
+  // 处理 module_config - 包含所有可配置模块
   let moduleConfig = {
     tabs: [
       { key: 'property', name: '房源', visible: true, order: 1 },
       { key: 'auction', name: '拍卖', visible: true, order: 2 },
       { key: 'loan', name: '金融', visible: true, order: 3 },
-      { key: 'tax', name: '税费', visible: true, order: 4 }
+      { key: 'tax', name: '税费', visible: true, order: 4 },
+      { key: 'location', name: '区域', visible: true, order: 5 },
+      { key: 'customer', name: '尽调', visible: true, order: 6 }
     ]
   };
   if (row.module_config) {
     try {
-      moduleConfig = typeof row.module_config === 'string' 
+      const savedConfig = typeof row.module_config === 'string' 
         ? JSON.parse(row.module_config) 
-        : row.module_config;
+        : row.module_config as any;
+      // 合并保存的配置到默认配置
+      if (savedConfig.tabs) {
+        moduleConfig.tabs = moduleConfig.tabs.map(defaultTab => {
+          const savedTab = savedConfig.tabs.find((t: any) => t.key === defaultTab.key);
+          return savedTab ? { ...defaultTab, ...savedTab } : defaultTab;
+        });
+      }
     } catch {}
   }
   
   return {
     id: row.id,
-    title: `${row.community_name || ''} ${row.house_type || ''}`.trim() || '房源',
+    title: row.title || `${row.community_name || ''} ${row.house_type || ''}`.trim() || '房源',
     price_cent: Number(row.price_cent || 0),
     cover_url: row.cover_url,
     images,
@@ -246,7 +268,7 @@ export function findMallById(id: number): any | null {
     market_unit_price: row.market_unit_price,
     loan_70_percent: row.loan_70_percent,
     loan_80_percent: row.loan_80_percent,
-    loan_90_percent: row.loan_90_percent,
+    loan_85_percent: row.loan_85_percent,
     profit_space: row.profit_space,
     auction_time: row.auction_time,
     bidding_phase: row.bidding_phase,
@@ -258,6 +280,14 @@ export function findMallById(id: number): any | null {
     vat_amount: row.vat_amount,
     income_tax_rate: row.income_tax_rate,
     income_tax_amount: row.income_tax_amount,
+    // 客户信息
+    customer_name: row.customer_name,
+    customer_phone: row.customer_phone,
+    customer_survey_brief: row.customer_survey_brief,
+    assigned_salesman: row.assigned_salesman,
+    // 拍卖信息补充
+    price_increment: row.price_increment,
+    // 模块配置
     module_config: moduleConfig,
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -267,59 +297,154 @@ export function findMallById(id: number): any | null {
 /**
  * 创建房源
  */
-export function create(data: Partial<Property>): Property {
-  return store.insert<Partial<Property>>('properties', {
-    ...data,
-    status: data.status ?? 0,
-    is_featured: data.is_featured ?? 0,
-    sort_order: data.sort_order ?? 0,
-    stock: data.stock ?? 1,
-    price_cent: data.price_cent ?? 0,
-  }) as Property;
+export async function create(data: Partial<Property>): Promise<Property> {
+  const fields = [
+    'community_name', 'detail_address', 'building_area', 'house_type', 'floor_info',
+    'building_year', 'decoration_status', 'property_status', 'holding_years', 'property_type',
+    'orientation', 'auction_time', 'bidding_phase', 'auction_platform', 'auction_deposit',
+    'price_increment', 'starting_price', 'starting_unit_price', 'evaluation_total_price',
+    'evaluation_unit_price', 'loan_70_percent', 'loan_80_percent', 'loan_85_percent',
+    'market_total_price', 'market_unit_price', 'school_district', 'business_circle',
+    'profit_space', 'auth_code', 'deed_tax_rate', 'deed_tax_amount', 'vat_rate',
+    'vat_amount', 'income_tax_rate', 'income_tax_amount', 'customer_name', 'customer_phone',
+    'customer_survey_brief', 'assigned_salesman', 'unionID', 'openID', 'title',
+    'price_cent', 'cover_url', 'images', 'description', 'status', 'is_featured',
+    'sort_order', 'stock', 'module_config', 'category_id'
+  ];
+  
+  const presentFields: string[] = [];
+  const values: any[] = [];
+  
+  for (const field of fields) {
+    if ((data as any)[field] !== undefined) {
+      presentFields.push(field);
+      let value = (data as any)[field];
+      // 处理对象类型字段
+      if (field === 'module_config' && typeof value === 'object') {
+        value = JSON.stringify(value);
+      }
+      values.push(value);
+    }
+  }
+  
+  // 添加默认值
+  if (!presentFields.includes('status')) {
+    presentFields.push('status');
+    values.push(data.status ?? 0);
+  }
+  if (!presentFields.includes('is_featured')) {
+    presentFields.push('is_featured');
+    values.push(data.is_featured ?? 0);
+  }
+  if (!presentFields.includes('sort_order')) {
+    presentFields.push('sort_order');
+    values.push(data.sort_order ?? 0);
+  }
+  if (!presentFields.includes('stock')) {
+    presentFields.push('stock');
+    values.push(data.stock ?? 1);
+  }
+  if (!presentFields.includes('price_cent')) {
+    presentFields.push('price_cent');
+    values.push(data.price_cent ?? 0);
+  }
+  
+  const placeholders = presentFields.map(() => '?').join(', ');
+  const sql = `INSERT INTO properties (${presentFields.join(', ')}) VALUES (${placeholders})`;
+  
+  const [result] = await pool.query<ResultSetHeader>(sql, values);
+  
+  const created = await findById(result.insertId);
+  return created!;
 }
 
 /**
  * 更新房源
  */
-export function update(id: number, data: Partial<Property>): boolean {
-  return store.update('properties', id, data);
+export async function update(id: number, data: Partial<Property>): Promise<boolean> {
+  const updates: string[] = [];
+  const values: any[] = [];
+  
+  const fields = [
+    'community_name', 'detail_address', 'building_area', 'house_type', 'floor_info',
+    'building_year', 'decoration_status', 'property_status', 'holding_years', 'property_type',
+    'orientation', 'auction_time', 'bidding_phase', 'auction_platform', 'auction_deposit',
+    'price_increment', 'starting_price', 'starting_unit_price', 'evaluation_total_price',
+    'evaluation_unit_price', 'loan_70_percent', 'loan_80_percent', 'loan_85_percent',
+    'market_total_price', 'market_unit_price', 'school_district', 'business_circle',
+    'profit_space', 'auth_code', 'deed_tax_rate', 'deed_tax_amount', 'vat_rate',
+    'vat_amount', 'income_tax_rate', 'income_tax_amount', 'customer_name', 'customer_phone',
+    'customer_survey_brief', 'assigned_salesman', 'unionID', 'openID', 'title',
+    'price_cent', 'cover_url', 'images', 'description', 'status', 'is_featured',
+    'sort_order', 'stock', 'module_config', 'category_id'
+  ];
+  
+  for (const field of fields) {
+    if ((data as any)[field] !== undefined) {
+      updates.push(`${field} = ?`);
+      let value = (data as any)[field];
+      if (field === 'module_config' && typeof value === 'object') {
+        value = JSON.stringify(value);
+      }
+      values.push(value);
+    }
+  }
+  
+  if (updates.length === 0) {
+    return false;
+  }
+  
+  updates.push('updated_at = NOW()');
+  values.push(id);
+  
+  const [result] = await pool.query<ResultSetHeader>(
+    `UPDATE properties SET ${updates.join(', ')} WHERE id = ?`,
+    values
+  );
+  
+  return result.affectedRows > 0;
 }
 
 /**
  * 删除房源
  */
-export function remove(id: number): boolean {
-  return store.remove('properties', id);
+export async function remove(id: number): Promise<boolean> {
+  const [result] = await pool.query<ResultSetHeader>(
+    'DELETE FROM properties WHERE id = ?',
+    [id]
+  );
+  return result.affectedRows > 0;
 }
 
 /**
  * 批量插入（用于导入）
  */
-export function bulkInsert(rows: Partial<Property>[]): number {
+export async function bulkInsert(rows: Partial<Property>[]): Promise<number> {
   let count = 0;
   for (const row of rows) {
-    create(row);
+    await create(row);
     count++;
   }
-  store.flushNow();
   return count;
 }
 
 /**
  * 获取所有小区名称（用于自动补全）
  */
-export function getCommunityNames(): string[] {
-  const rows = store.getTable<Property>('properties');
-  const names = new Set<string>();
-  rows.forEach(r => {
-    if (r.community_name) names.add(r.community_name);
-  });
-  return Array.from(names).sort();
+export async function getCommunityNames(): Promise<string[]> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    'SELECT DISTINCT community_name FROM properties WHERE community_name IS NOT NULL ORDER BY community_name'
+  );
+  return rows.map(r => r.community_name);
 }
 
 /**
  * 根据分类 ID 检查是否有房源
  */
-export function existsByCategoryId(categoryId: number): boolean {
-  return store.findOne<Property>('properties', r => r.category_id === categoryId) !== null;
+export async function existsByCategoryId(categoryId: number): Promise<boolean> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    'SELECT 1 FROM properties WHERE category_id = ? LIMIT 1',
+    [categoryId]
+  );
+  return rows.length > 0;
 }

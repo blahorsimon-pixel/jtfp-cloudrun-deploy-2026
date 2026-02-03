@@ -192,10 +192,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="9成可贷金额(万)">
-              <el-input v-model="form.loan_90_percent" placeholder="自动计算">
+            <el-form-item label="8.5成可贷金额(万)">
+              <el-input v-model="form.loan_85_percent" placeholder="自动计算">
                 <template #suffix>
-                  <el-tooltip content="评估总价 × 90%" placement="top">
+                  <el-tooltip content="评估总价 × 85%" placement="top">
                     <el-icon style="cursor: help; color: #909399;"><InfoFilled /></el-icon>
                   </el-tooltip>
                 </template>
@@ -285,8 +285,8 @@
           </el-col>
         </el-row>
 
-        <!-- 客户信息 -->
-        <el-divider content-position="left">客户信息</el-divider>
+        <!-- 尽调信息 -->
+        <el-divider content-position="left">尽调信息</el-divider>
         <el-row :gutter="20">
           <el-col :span="8">
             <el-form-item label="客户姓名">
@@ -306,7 +306,7 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="24">
-            <el-form-item label="客户尽调简介">
+            <el-form-item label="尽调简介">
               <el-input
                 v-model="form.customer_survey_brief"
                 type="textarea"
@@ -545,12 +545,17 @@ const previewImageUrl = ref('')
 
 // 模块配置
 const moduleListRef = ref<HTMLElement | null>(null)
-const moduleTabs = ref<ModuleTab[]>([
+// 默认模块配置（包含所有6个模块）
+const defaultModuleTabs: ModuleTab[] = [
   { key: 'property', name: '房源', visible: true, order: 1 },
   { key: 'auction', name: '拍卖', visible: true, order: 2 },
   { key: 'loan', name: '金融', visible: true, order: 3 },
-  { key: 'tax', name: '税费', visible: true, order: 4 }
-])
+  { key: 'tax', name: '税费', visible: true, order: 4 },
+  { key: 'location', name: '区域', visible: true, order: 5 },
+  { key: 'customer', name: '尽调', visible: true, order: 6 }
+]
+
+const moduleTabs = ref<ModuleTab[]>([...defaultModuleTabs])
 let sortableInstance: Sortable | null = null
 
 const form = reactive<Property>({
@@ -575,7 +580,7 @@ const form = reactive<Property>({
   evaluation_unit_price: '',
   loan_70_percent: '',
   loan_80_percent: '',
-  loan_90_percent: '',
+  loan_85_percent: '',
   market_total_price: '',
   market_unit_price: '',
   school_district: '',
@@ -674,23 +679,31 @@ const initModuleConfig = (moduleConfig: any) => {
   }
   
   if (config && config.tabs && Array.isArray(config.tabs)) {
-    // 从服务器加载配置
-    moduleTabs.value = config.tabs.map((tab: any) => ({
-      key: tab.key,
-      name: tab.name,
-      visible: tab.visible !== false, // 默认为true
-      order: tab.order || 0
-    }))
+    // 从服务器加载配置，但需要合并默认配置，确保所有模块都存在
+    const savedTabs = config.tabs as any[]
+    
+    // 合并：以默认配置为基础，用服务器保存的配置覆盖
+    moduleTabs.value = defaultModuleTabs.map(defaultTab => {
+      const savedTab = savedTabs.find(t => t.key === defaultTab.key)
+      if (savedTab) {
+        // 如果服务器有配置，使用服务器的配置（保留visible和order）
+        return {
+          key: defaultTab.key,
+          name: defaultTab.name,
+          visible: savedTab.visible !== false, // 默认为true
+          order: savedTab.order || defaultTab.order
+        }
+      } else {
+        // 如果服务器没有配置（新模块），使用默认配置
+        return { ...defaultTab }
+      }
+    })
+    
     // 按order排序
     moduleTabs.value.sort((a, b) => a.order - b.order)
   } else {
     // 使用默认配置
-    moduleTabs.value = [
-      { key: 'property', name: '房源', visible: true, order: 1 },
-      { key: 'auction', name: '拍卖', visible: true, order: 2 },
-      { key: 'loan', name: '金融', visible: true, order: 3 },
-      { key: 'tax', name: '税费', visible: true, order: 4 }
-    ]
+    moduleTabs.value = [...defaultModuleTabs]
   }
   // 初始化拖拽排序
   nextTick(() => {
@@ -864,7 +877,7 @@ watch([() => form.evaluation_total_price, () => form.building_area], () => {
   if (price > 0) {
     form.loan_70_percent = formatResult(price * 0.7)
     form.loan_80_percent = formatResult(price * 0.8)
-    form.loan_90_percent = formatResult(price * 0.9)
+    form.loan_85_percent = formatResult(price * 0.85)
   }
 })
 

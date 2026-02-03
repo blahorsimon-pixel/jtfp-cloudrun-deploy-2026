@@ -1,0 +1,64 @@
+<view class="property-card" bindtap="onTap">
+  <!-- 左侧封面图 -->
+  <view class="card-left">
+    <image 
+      src="{{property.cover_url}}" 
+      class="property-img" 
+      mode="aspectFill"
+      lazy-load
+      binderror="onImgError"
+    />
+    <!-- 封面图上的小区名称蒙层 -->
+    <view class="img-overlay">
+      <text class="overlay-text">{{property.community_name}}</text>
+    </view>
+    <!-- 左上角标签 (如二拍) - 如果有数据的话，暂时用静态或者根据 phase 显示 -->
+    <view wx:if="{{property.bidding_phase}}" class="phase-tag">
+      <text>{{property.bidding_phase}}</text>
+    </view>
+  </view>
+
+  <!-- 右侧信息 -->
+  <view class="card-right">
+    <!-- 标题 -->
+    <view class="card-title-row">
+      <text class="card-title">{{property.title || property.community_name}}</text>
+    </view>
+
+    <!-- 面积 -->
+    <view class="card-area-row">
+      <text class="area-text">{{property.building_area}}m²</text>
+      <text class="area-label"> | {{property.house_type || '住宅'}}</text>
+    </view>
+
+    <!-- 起拍价行 -->
+    <view class="card-price-row">
+      <view class="price-item highlight">
+        <text class="price-label">起拍价</text>
+        <text class="price-val">{{property.starting_price}}<text class="unit">万</text></text>
+      </view>
+    </view>
+    
+    <!-- 捡漏空间行 -->
+    <view class="card-profit-row" wx:if="{{profitSpace > 0}}">
+      <view class="price-item profit-space">
+        <text class="price-label">捡漏空间</text>
+        <text class="price-val">{{profitSpace}}<text class="unit">万</text></text>
+      </view>
+    </view>
+    <view class="card-profit-row" wx:else>
+      <view class="price-item secondary">
+        <text class="price-label">市场价</text>
+        <text class="price-val">{{property.market_total_price || property.evaluation_total_price || '-'}}<text class="unit">万</text></text>
+      </view>
+    </view>
+
+    <!-- 状态与时间 -->
+    <view class="card-status-row">
+      <view class="status-tag {{property.status === 'ongoing' ? 'ongoing' : 'upcoming'}}">
+        <text>{{property.status_text || '未起拍'}}</text>
+      </view>
+      <text class="time-text">起拍时间 {{property.auction_time}}</text>
+    </view>
+  </view>
+</view>

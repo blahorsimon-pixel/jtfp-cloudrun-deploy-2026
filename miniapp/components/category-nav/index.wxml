@@ -1,0 +1,47 @@
+<wxs src="./tools.wxs" module="tools" />
+
+<view class="luxury-category-section">
+  <!-- 顶部装饰线 -->
+  <view class="luxury-deco-top">
+    <view class="deco-line"></view>
+    <view class="deco-diamond">◆</view>
+    <view class="deco-line"></view>
+  </view>
+  
+  <!-- 主导航容器 -->
+  <view class="category-nav-luxury">
+    <view 
+      wx:for="{{categories}}" 
+      wx:key="id" 
+      class="nav-item-luxury {{activeCategoryId === item.id ? 'active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onSelectCategory"
+    >
+      <!-- 金色光环背景 -->
+      <view class="icon-glow"></view>
+      
+      <!-- 图标容器 -->
+      <view class="icon-container">
+        <view class="icon-frame">
+          <!-- 使用 wxs 计算图标类名 -->
+          <view class="icon-inner icon-{{tools.getIconClass(item.name, index)}}"></view>
+        </view>
+        <!-- 闪光扫过效果 -->
+        <view class="shine-sweep"></view>
+      </view>
+      
+      <!-- 文字标签 -->
+      <text class="nav-label">{{item.name}}</text>
+      
+      <!-- 底部金线 -->
+      <view class="label-underline"></view>
+    </view>
+  </view>
+  
+  <!-- 底部装饰线 -->
+  <view class="luxury-deco-bottom">
+    <view class="deco-corner left"></view>
+    <view class="deco-pattern"></view>
+    <view class="deco-corner right"></view>
+  </view>
+</view>

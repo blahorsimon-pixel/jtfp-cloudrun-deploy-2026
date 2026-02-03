@@ -48,7 +48,7 @@ export interface PropertyDetail extends PropertyItem {
   evaluation_unit_price?: string
   loan_70_percent?: string
   loan_80_percent?: string
-  loan_90_percent?: string
+  loan_85_percent?: string
   market_total_price?: string
   market_unit_price?: string
   profit_space?: string

@@ -1,59 +1,58 @@
-<!--首页-->
-<view class="container">
-  <!-- 店铺页眉 -->
-  <shop-header></shop-header>
-
-  <!-- 搜索栏 -->
-  <view class="search-bar" bindtap="goToSearch">
-    <view class="search-input">
-      <text class="search-icon">🔍</text>
-      <text class="search-placeholder">搜索商品</text>
+<view class="home-page">
+  <!-- 顶部Banner -->
+  <view class="header-banner">
+    <view class="banner-content">
+      <text class="luxury-title">小傅甄选 · 严选房源</text>
+      <text class="banner-subtitle">专业资产服务平台 · 助您捡漏安家</text>
     </view>
-  </view>
-
-  <!-- 加载中 -->
-  <view class="loading" wx:if="{{loading}}">
-    <view class="loading-dot"></view>
-    <view class="loading-dot"></view>
-    <view class="loading-dot"></view>
-  </view>
-
-  <!-- 错误提示 -->
-  <view class="error" wx:elif="{{error}}">
-    <text class="error-text">{{error}}</text>
-    <button class="btn-retry" bindtap="loadProducts">重试</button>
-  </view>
-
-  <!-- 商品列表 -->
-  <view class="product-grid" wx:else>
-    <view
-      class="product-card"
-      wx:for="{{products}}"
-      wx:key="id"
-      data-id="{{item.id}}"
-      bindtap="goToProduct"
-    >
-      <image
-        class="product-image"
-        src="{{item.cover_url || '/assets/images/tab-home.png'}}"
-        mode="aspectFill"
-        lazy-load
+    
+    <!-- 搜索栏 -->
+    <view class="search-container">
+      <input 
+        class="search-input" 
+        placeholder="搜索小区名称、地址、学区"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearch"
       />
-      <view class="product-info">
-        <text class="product-title ellipsis-2">{{item.title}}</text>
-        <view class="product-price">
-          <text class="price-symbol">¥</text>
-          <text class="price-value">{{item.price_cent / 100}}</text>
-        </view>
+      <view class="search-icon" bindtap="onSearch">
+        <text>🔍</text>
+      </view>
+      <view wx:if="{{keyword}}" class="search-clear" bindtap="onSearchClear">
+        <text>×</text>
       </view>
     </view>
-
-    <!-- 空状态 -->
-    <view class="empty-state" wx:if="{{products.length == 0}}">
-      <text>暂无商品</text>
-    </view>
   </view>
 
-  <!-- 客服悬浮按钮 -->
-  <kefu-float></kefu-float>
+  <!-- 分类导航 -->
+  <category-nav 
+    wx:if="{{categories.length > 0}}"
+    categories="{{categories}}" 
+    active-category-id="{{activeCategoryId}}"
+    bind:select="onSelectCategory"
+  />
+
+  <!-- 房源列表 -->
+  <view class="property-list">
+    <property-card 
+      wx:for="{{properties}}" 
+      wx:key="id" 
+      property="{{item}}"
+    />
+    
+    <!-- 加载中 -->
+    <view wx:if="{{loading}}" class="loading-tip">
+      <text>加载中...</text>
+    </view>
+    
+    <!-- 加载完成 -->
+    <view wx:if="{{!loading && finished && properties.length > 0}}" class="finished-tip">
+      <text>没有更多了</text>
+    </view>
+    
+    <!-- 空状态 -->
+    <view wx:if="{{!loading && properties.length === 0}}" class="empty-state">
+      <text class="empty-text">暂无房源</text>
+    </view>
+  </view>
 </view>

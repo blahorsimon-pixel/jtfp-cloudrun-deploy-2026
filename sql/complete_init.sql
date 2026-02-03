@@ -59,7 +59,7 @@ CREATE TABLE `properties` (
   `market_unit_price` VARCHAR(50) COMMENT '市场单价',
   `loan_70_percent` VARCHAR(50) COMMENT '7成贷款',
   `loan_80_percent` VARCHAR(50) COMMENT '8成贷款',
-  `loan_90_percent` VARCHAR(50) COMMENT '9成贷款',
+  `loan_85_percent` VARCHAR(50) COMMENT '8.5成贷款',
   `deed_tax_rate` VARCHAR(20) COMMENT '契税税率',
   `deed_tax_amount` VARCHAR(50) COMMENT '契税金额',
   `vat_rate` VARCHAR(20) COMMENT '增值税率',

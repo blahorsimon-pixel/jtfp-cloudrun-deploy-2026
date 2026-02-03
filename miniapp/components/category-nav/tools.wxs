@@ -1,0 +1,31 @@
+var icons = [
+  'residential', 
+  'commercial', 
+  'school', 
+  'bargain', 
+  'auction', 
+  'key', 
+  'compass', 
+  'crown'
+];
+
+function getIconClass(name, index) {
+  if (!name) return icons[index % 8];
+  
+  // 关键字匹配
+  if (name.indexOf('住宅') > -1 || name.indexOf('别墅') > -1 || name.indexOf('公寓') > -1 || name.indexOf('居住') > -1) return 'residential';
+  if (name.indexOf('商业') > -1 || name.indexOf('商铺') > -1 || name.indexOf('写字楼') > -1 || name.indexOf('办公') > -1) return 'commercial';
+  if (name.indexOf('学区') > -1 || name.indexOf('学校') > -1 || name.indexOf('教育') > -1) return 'school';
+  if (name.indexOf('捡漏') > -1 || name.indexOf('特价') > -1 || name.indexOf('急售') > -1) return 'bargain';
+  if (name.indexOf('法拍') > -1 || name.indexOf('拍卖') > -1 || name.indexOf('竞价') > -1) return 'auction';
+  if (name.indexOf('新房') > -1 || name.indexOf('现房') > -1 || name.indexOf('交付') > -1 || name.indexOf('钥匙') > -1) return 'key';
+  if (name.indexOf('区域') > -1 || name.indexOf('地图') > -1 || name.indexOf('附近') > -1 || name.indexOf('位置') > -1) return 'compass';
+  if (name.indexOf('服务') > -1 || name.indexOf('尊享') > -1 || name.indexOf('会员') > -1 || name.indexOf('推荐') > -1) return 'crown';
+
+  // 默认回退：根据索引循环分配
+  return icons[index % 8];
+}
+
+module.exports = {
+  getIconClass: getIconClass
+};

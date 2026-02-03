@@ -1,0 +1,87 @@
+/**
+ * 金泰资产品牌周大福红金主题 - 极致轻奢风格
+ * 小程序版本
+ */
+
+page {
+  /* 周大福核心色值 */
+  --jintai-red-primary: #A6192E; /* 周大福经典红 */
+  --jintai-red-dark: #8B1527;
+  --jintai-red-light: #C42847;
+  
+  --jintai-gold-primary: #D4AF37; /* 经典黄金色 */
+  --jintai-gold-rich: #FFD700;    /* 亮金 */
+  --jintai-gold-deep: #B8860B;    /* 古法金 */
+  --jintai-gold-champagne: #F7E7CE; /* 香槟金 */
+  
+  --jintai-text: #1A1A1A;
+  --jintai-text-secondary: #5C4B2C; /* 带有金棕调的文字 */
+  --jintai-text-light: #8C8C8C;
+  
+  --jintai-bg: #FBF8F1; /* 暖米色背景 */
+  --jintai-bg-secondary: #F5EFE7;
+  --jintai-border: #E8DCC8;
+
+  /* 圆角 */
+  --jintai-radius-sm: 8rpx;
+  --jintai-radius-md: 24rpx;
+  --jintai-radius-lg: 48rpx;
+}
+
+/* 渐变样式类 - 小程序不完全支持CSS变量的渐变，需要直接定义 */
+.jintai-gold-gradient {
+  background: linear-gradient(135deg, #FFD700 0%, #F5E8C7 30%, #D4AF37 50%, #B8860B 80%, #D4AF37 100%);
+}
+
+.jintai-red-gradient {
+  background: linear-gradient(135deg, #C42847 0%, #A6192E 50%, #8B1527 100%);
+}
+
+/* 奢华字体与文本 */
+.luxury-title {
+  font-family: -apple-system-font, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.05em;
+  color: var(--jintai-red-primary);
+  font-weight: 600;
+}
+
+.gold-text {
+  color: #D4AF37;
+  font-weight: 700;
+}
+
+/* 奢华按钮 */
+.jintai-btn {
+  background: linear-gradient(135deg, #FFD700 0%, #F5E8C7 30%, #D4AF37 50%, #B8860B 80%, #D4AF37 100%);
+  border: none;
+  color: #3D2B00;
+  font-weight: 600;
+  box-shadow: 0 16rpx 64rpx rgba(212, 175, 55, 0.25);
+  transition: all 0.3s ease;
+}
+
+.jintai-btn-primary {
+  background: linear-gradient(135deg, #C42847 0%, #A6192E 50%, #8B1527 100%);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 24rpx 80rpx rgba(166, 25, 46, 0.15);
+}
+
+/* 徽章标签 - 红底白字 */
+.jintai-badge {
+  display: inline-block;
+  padding: 8rpx 24rpx;
+  background: linear-gradient(135deg, #C42847 0%, #A6192E 50%, #8B1527 100%);
+  color: white;
+  font-size: 24rpx;
+  font-weight: 600;
+  border-radius: 40rpx;
+  box-shadow: 0 4rpx 16rpx rgba(166, 25, 46, 0.25);
+  letter-spacing: 1rpx;
+}
+
+/* 装饰性边框 */
+.luxury-border {
+  border: 2rpx solid var(--jintai-gold-primary);
+  border-radius: var(--jintai-radius-md);
+}

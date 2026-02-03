@@ -91,30 +91,53 @@ const fetchCategories = async () => {
 
 const handleAdd = () => {
   isEdit.value = false
-  form.id = undefined
-  form.name = ''
-  form.sort_order = 0
-  form.status = 1
+  // 重置为初始状态
+  Object.assign(form, {
+    id: undefined,
+    name: '',
+    icon: undefined,
+    sort_order: 0,
+    status: 1,
+    created_at: undefined,
+    updated_at: undefined
+  })
   dialogVisible.value = true
 }
 
 const handleEdit = (row: Category) => {
   isEdit.value = true
-  Object.assign(form, row)
+  // 只复制必要的字段
+  Object.assign(form, {
+    id: row.id,
+    name: row.name,
+    icon: row.icon,
+    sort_order: row.sort_order,
+    status: row.status,
+    created_at: row.created_at,
+    updated_at: row.updated_at
+  })
   dialogVisible.value = true
 }
 
 const handleDelete = (row: Category) => {
+  if (!row.id) {
+    ElMessage.error('分类ID不存在，无法删除')
+    return
+  }
   ElMessageBox.confirm(`确定要删除分类 "${row.name}" 吗？`, '提示', {
     type: 'warning'
   }).then(async () => {
     try {
-      await deleteCategory(row.id!)
+      await deleteCategory(row.id)
       ElMessage.success('删除成功')
       fetchCategories()
     } catch (error: any) {
-      ElMessage.error(error.response?.data?.error || '删除失败')
+      const errorMsg = error.response?.data?.error || error.message || '删除失败'
+      ElMessage.error(`删除失败: ${errorMsg}`)
+      console.error('分类删除失败:', error)
     }
+  }).catch(() => {
+    // 用户取消删除，不做任何操作
   })
 }
 
@@ -127,7 +150,11 @@ const handleSubmit = async () => {
   submitting.value = true
   try {
     if (isEdit.value) {
-      await updateCategory(form.id!, form)
+      if (!form.id) {
+        ElMessage.error('分类ID不存在，无法更新')
+        return
+      }
+      await updateCategory(form.id, form)
       ElMessage.success('更新成功')
     } else {
       await createCategory(form)
@@ -136,7 +163,9 @@ const handleSubmit = async () => {
     dialogVisible.value = false
     fetchCategories()
   } catch (error: any) {
-    ElMessage.error('保存失败')
+    const errorMsg = error.response?.data?.error || error.message || '保存失败'
+    ElMessage.error(`保存失败: ${errorMsg}`)
+    console.error('分类保存失败:', error)
   } finally {
     submitting.value = false
   }

@@ -29,7 +29,7 @@ const HEADER_MAP: Record<string, string> = {
   '评估单价': 'evaluation_unit_price',
   '7成可贷金额': 'loan_70_percent',
   '8成可贷金额': 'loan_80_percent',
-  '9成可贷金额': 'loan_90_percent',
+  '8.5成可贷金额': 'loan_85_percent',
   '市场参考总价': 'market_total_price',
   '市场参考单价': 'market_unit_price',
   '学区': 'school_district',
@@ -73,7 +73,7 @@ router.get('/', async (req, res) => {
     const page = parseInt(query.page || '1', 10);
     const pageSize = Math.min(parseInt(query.pageSize || '20', 10), 100);
 
-    const result = storage.properties.list({
+    const result = await storage.properties.list({
       page,
       pageSize,
       communityName: query.communityName,
@@ -97,7 +97,7 @@ router.get('/', async (req, res) => {
 // GET /api/v1/admin/properties/communities - 获取所有小区名称（用于自动补全）
 router.get('/communities', async (req, res) => {
   try {
-    const communities = storage.properties.getCommunityNames();
+    const communities = await storage.properties.getCommunityNames();
     res.json({ communities });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -117,7 +117,7 @@ router.get('/template', async (req, res) => {
     // 添加示例数据
     worksheet.addRow([
       '2026-02-01 10:00', '一拍', '示例小区', 'XX市XX区XX路XX号', '89.5', '3室2厅', '12/26', '2010', '精装', '空置', '5年', '住宅', 
-      '200', '2.2', '京东司法拍卖', '20', '1', '300', '3.3', '210', '240', '270', '320', '3.5', 'XX小学', '市中心', '20', 
+      '200', '2.2', '京东司法拍卖', '20', '1', '300', '3.3', '210', '240', '255', '320', '3.5', 'XX小学', '市中心', '20', 
       'AUTH123', '1%', '3', '5%', '15', '1%', '3', '张三', '13800138000', '客户诚意度高', '业务员A', 'UID123', 'OID123'
     ]);
 
@@ -219,7 +219,7 @@ router.post('/import', upload.single('file'), async (req, res) => {
     }
 
     // 批量插入
-    const successCount = storage.properties.bulkInsert(rows);
+    const successCount = await storage.properties.bulkInsert(rows);
 
     res.json({
       success: true,
@@ -235,7 +235,7 @@ router.post('/import', upload.single('file'), async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const property = storage.properties.findById(Number(id));
+    const property = await storage.properties.findById(Number(id));
 
     if (!property) {
       return res.status(404).json({ error: '房源不存在' });
@@ -281,7 +281,7 @@ router.post('/', async (req, res) => {
         : JSON.stringify(data.module_config);
     }
 
-    const property = storage.properties.create(propertyData);
+    const property = await storage.properties.create(propertyData);
 
     res.json({
       success: true,
@@ -300,7 +300,7 @@ router.put('/:id', async (req, res) => {
     const data = req.body;
 
     // 检查房源是否存在
-    const existing = storage.properties.findById(Number(id));
+    const existing = await storage.properties.findById(Number(id));
     if (!existing) {
       return res.status(404).json({ error: '房源不存在' });
     }
@@ -329,7 +329,7 @@ router.put('/:id', async (req, res) => {
         : JSON.stringify(data.module_config);
     }
 
-    storage.properties.update(Number(id), updateData);
+    await storage.properties.update(Number(id), updateData);
 
     res.json({
       success: true,
@@ -346,12 +346,12 @@ router.delete('/:id', async (req, res) => {
     const { id } = req.params;
 
     // 检查房源是否存在
-    const existing = storage.properties.findById(Number(id));
+    const existing = await storage.properties.findById(Number(id));
     if (!existing) {
       return res.status(404).json({ error: '房源不存在' });
     }
 
-    storage.properties.remove(Number(id));
+    await storage.properties.remove(Number(id));
 
     res.json({
       success: true,

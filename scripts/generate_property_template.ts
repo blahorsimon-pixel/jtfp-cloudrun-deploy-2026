@@ -24,7 +24,7 @@ const HEADER_MAP: Record<string, string> = {
   '评估单价': 'evaluation_unit_price',
   '7成可贷金额': 'loan_70_percent',
   '8成可贷金额': 'loan_80_percent',
-  '9成可贷金额': 'loan_90_percent',
+  '8.5成可贷金额': 'loan_85_percent',
   '市场参考总价': 'market_total_price',
   '市场参考单价': 'market_unit_price',
   '学区': 'school_district',

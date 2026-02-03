@@ -1,0 +1,24 @@
+<view class="gold-bar-badge">
+  <!-- 黄金砖主体 -->
+  <view class="gold-bar-body">
+    <!-- 顶部高光 -->
+    <view class="gold-bar-highlight"></view>
+    
+    <!-- 金印信息区 -->
+    <view class="gold-stamp-area">
+      <view class="stamp-header">
+        <text class="stamp-logo">◆ 捡漏空间 ◆</text>
+      </view>
+      <view class="stamp-value">
+        <text class="value-number">{{profitSpace}}</text>
+        <text class="value-unit">万</text>
+      </view>
+    </view>
+    
+    <!-- 右侧斜面 -->
+    <view class="gold-bar-bevel"></view>
+  </view>
+  
+  <!-- 底部阴影 -->
+  <view class="gold-bar-shadow"></view>
+</view>

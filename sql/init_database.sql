@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS `properties` (
   `evaluation_unit_price` VARCHAR(50) COMMENT '评估单价',
   `loan_70_percent` VARCHAR(50) COMMENT '7成可贷金额',
   `loan_80_percent` VARCHAR(50) COMMENT '8成可贷金额',
-  `loan_90_percent` VARCHAR(50) COMMENT '9成可贷金额',
+  `loan_85_percent` VARCHAR(50) COMMENT '8.5成可贷金额',
   `market_total_price` VARCHAR(50) COMMENT '市场参考总价',
   `market_unit_price` VARCHAR(50) COMMENT '市场参考单价',
   `school_district` VARCHAR(200) COMMENT '学区',

@@ -1,4 +1,5 @@
 <view class="container">
+  <!-- 用户头像卡片 -->
   <view class="card user-card">
     <view class="row">
       <view class="avatar">
@@ -6,24 +7,76 @@
       </view>
       <view class="user-info">
         <text class="user-name">{{displayName}}</text>
-        <text class="user-sub" wx:if="{{user && user.phone}}">手机号：{{user.phone}}</text>
-        <text class="user-sub" wx:elif="{{loading}}">加载中...</text>
-        <text class="user-sub" wx:else>小程序静默登录</text>
+        <view class="member-level" wx:if="{{memberInfo.level}}">
+          <text class="level-tag level-{{memberInfo.level}}">{{memberInfo.levelName}}</text>
+        </view>
+        <text class="user-sub" wx:if="{{loading}}">加载中...</text>
+        <text class="user-sub" wx:elif="{{!loggedIn}}">小程序静默登录</text>
       </view>
     </view>
   </view>
 
-  <view class="card">
-    <view class="cell" bindtap="goOrders">
-      <text class="cell-title">我的订单</text>
-      <text class="cell-arrow">></text>
+  <!-- 会员信息卡片 -->
+  <view class="card member-card">
+    <view class="card-header">
+      <text class="card-title">会员信息</text>
     </view>
-    <view class="cell" bindtap="goAddress">
-      <text class="cell-title">收货地址</text>
-      <text class="cell-arrow">></text>
+    
+    <!-- 联系手机号 -->
+    <view class="info-row">
+      <view class="info-label">
+        <text class="icon-phone">📱</text>
+        <text>联系手机</text>
+      </view>
+      <view class="info-value" wx:if="{{memberInfo.phone}}">
+        <text>{{memberInfo.phone}}</text>
+      </view>
+      <view class="info-value placeholder" wx:else bindtap="editMemberInfo" data-field="phone">
+        <text>点击绑定</text>
+        <text class="edit-arrow">></text>
+      </view>
+    </view>
+
+    <!-- 车牌号码 -->
+    <view class="info-row">
+      <view class="info-label">
+        <text class="icon-car">🚗</text>
+        <text>车牌号码</text>
+      </view>
+      <view class="info-value" wx:if="{{memberInfo.carPlate}}">
+        <text>{{memberInfo.carPlate}}</text>
+        <text class="edit-btn" bindtap="editMemberInfo" data-field="carPlate">修改</text>
+      </view>
+      <view class="info-value placeholder" wx:else bindtap="editMemberInfo" data-field="carPlate">
+        <text>点击添加</text>
+        <text class="edit-arrow">></text>
+      </view>
+    </view>
+
+    <!-- 会员等级 -->
+    <view class="info-row">
+      <view class="info-label">
+        <text class="icon-level">⭐</text>
+        <text>会员等级</text>
+      </view>
+      <view class="info-value">
+        <text class="level-badge level-{{memberInfo.level || 1}}">{{memberInfo.levelName || '普通会员'}}</text>
+      </view>
+    </view>
+
+    <!-- 会员权益说明 -->
+    <view class="member-benefits" wx:if="{{memberInfo.benefits}}">
+      <view class="benefits-title">会员权益</view>
+      <view class="benefits-list">
+        <view class="benefit-item" wx:for="{{memberInfo.benefits}}" wx:key="index">
+          <text class="benefit-icon">✓</text>
+          <text>{{item}}</text>
+        </view>
+      </view>
     </view>
   </view>
 
+  <!-- 设置卡片 -->
   <view class="card">
     <view class="cell" bindtap="clearLocal">
       <text class="cell-title">清理本地缓存</text>

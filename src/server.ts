@@ -178,23 +178,7 @@ if (fs.existsSync(adminDir)) {
   });
 }
 
-// H5 商城（SPA history 模式支持）
-if (fs.existsSync(h5Dir)) {
-  // 支持 /h5 和 /JTFP/h5 两种路径
-  app.use('/h5', express.static(h5Dir, { index: 'index.html' }));
-  app.use('/JTFP/h5', express.static(h5Dir, { index: 'index.html' }));
-  // SPA fallback
-  app.get(['/h5/*', '/JTFP/h5/*'], (req, res, next) => {
-    const indexPath = path.join(h5Dir, 'index.html');
-    if (fs.existsSync(indexPath) && !req.path.includes('.')) {
-      res.sendFile(indexPath);
-    } else {
-      next();
-    }
-  });
-}
-
-// ========== 原有静态文件服务（保持兼容） ==========
+// ========== 图片静态文件服务（优先配置，避免被 SPA fallback 拦截） ==========
 // serve uploaded images (admin upload -> /h5/images/uploads/<filename>)
 // upload dir: prefer env UPLOAD_DIR; otherwise legacy; otherwise <project>/public/uploads
 const legacyUploadDir = '/www/wwwroot/H5/h5-ui/dist/images/uploads';
@@ -211,6 +195,22 @@ app.use('/JTFP/h5/images', express.static(imagesDir));
 const jintaiH5ImagesDir = '/www/wwwroot/jtfp/jintai-property/h5/public/images';
 if (fs.existsSync(jintaiH5ImagesDir)) {
   app.use('/JTFP/h5/images', express.static(jintaiH5ImagesDir));
+}
+
+// ========== H5 商城（SPA history 模式支持） ==========
+if (fs.existsSync(h5Dir)) {
+  // 支持 /h5 和 /JTFP/h5 两种路径
+  app.use('/h5', express.static(h5Dir, { index: 'index.html' }));
+  app.use('/JTFP/h5', express.static(h5Dir, { index: 'index.html' }));
+  // SPA fallback
+  app.get(['/h5/*', '/JTFP/h5/*'], (req, res, next) => {
+    const indexPath = path.join(h5Dir, 'index.html');
+    if (fs.existsSync(indexPath) && !req.path.includes('.')) {
+      res.sendFile(indexPath);
+    } else {
+      next();
+    }
+  });
 }
 
 // 后台管理页是频繁迭代的纯前端单页：避免被浏览器/CDN 缓存导致用户刷新仍加载旧版本

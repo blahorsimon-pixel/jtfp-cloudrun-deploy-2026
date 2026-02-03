@@ -1,34 +1,24 @@
 /**
  * Storage Driver - 存储驱动选择器
  * 
- * 根据环境变量 STORAGE_DRIVER 选择存储后端：
- * - file（默认）：使用本地 JSON 文件存储
- * - mysql：使用 MySQL 数据库（回滚用）
+ * 当前只支持 MySQL 存储后端
  */
 
-import * as fileStore from './file_store';
-
 // 驱动类型
-export type StorageDriver = 'file' | 'mysql';
+export type StorageDriver = 'mysql';
 
-// 当前驱动
-export const currentDriver: StorageDriver = 
-  (process.env.STORAGE_DRIVER as StorageDriver) || 'file';
+// 当前驱动（固定为 mysql）
+export const currentDriver: StorageDriver = 'mysql';
 
-// 是否使用文件存储
-export const useFileStore = currentDriver === 'file';
+// 是否使用文件存储（已废弃，始终为 false）
+export const useFileStore = false;
 
-// 是否使用 MySQL
-export const useMysql = currentDriver === 'mysql';
+// 是否使用 MySQL（始终为 true）
+export const useMysql = true;
 
 console.log(`[Storage] 使用存储驱动: ${currentDriver}`);
 
-// 导出 FileStore（供各仓储使用）
-export { fileStore };
-
-// 初始化存储
+// 初始化存储（MySQL 不需要初始化默认数据）
 export function initStorage(): void {
-  if (useFileStore) {
-    fileStore.initDefaultData();
-  }
+  // MySQL 存储不需要初始化
 }

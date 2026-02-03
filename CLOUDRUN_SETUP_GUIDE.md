@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS `properties` (
   -- 贷款信息
   `loan_70_percent` VARCHAR(50) COMMENT '7成可贷金额',
   `loan_80_percent` VARCHAR(50) COMMENT '8成可贷金额',
-  `loan_90_percent` VARCHAR(50) COMMENT '9成可贷金额',
+  `loan_85_percent` VARCHAR(50) COMMENT '8.5成可贷金额',
   
   -- 市场信息
   `market_total_price` VARCHAR(50) COMMENT '市场参考总价',

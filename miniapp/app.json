@@ -1,46 +1,28 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/category/index",
-    "pages/product/index",
-    "pages/cart/index",
-    "pages/checkout/index",
-    "pages/order-list/index",
-    "pages/order-detail/index",
-    "pages/profile/index",
-    "pages/address/index"
+    "pages/property-detail/index",
+    "pages/profile/index"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#ffffff",
-    "navigationBarTitleText": "商城",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#f5f5f5",
+    "navigationBarBackgroundColor": "#A6192E",
+    "navigationBarTitleText": "小傅甄选",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#FBF8F1",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
     "custom": true,
     "color": "#999999",
-    "selectedColor": "#ff6b35",
+    "selectedColor": "#A6192E",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "首页",
+        "text": "房源",
         "iconPath": "assets/images/tab-home.png",
         "selectedIconPath": "assets/images/tab-home-active.png"
-      },
-      {
-        "pagePath": "pages/category/index",
-        "text": "分类",
-        "iconPath": "assets/images/tab-category.png",
-        "selectedIconPath": "assets/images/tab-category-active.png"
-      },
-      {
-        "pagePath": "pages/cart/index",
-        "text": "购物车",
-        "iconPath": "assets/images/tab-cart.png",
-        "selectedIconPath": "assets/images/tab-cart-active.png"
       },
       {
         "pagePath": "pages/profile/index",
@@ -50,10 +32,13 @@
       }
     ]
   },
-  "usingComponents": {
-    "kefu-float": "/components/kefu-float/index"
-  },
+  "usingComponents": {},
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于查看附近房源"
+    }
+  }
 }
